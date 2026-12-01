@@ -1,4 +1,5 @@
 import { LETTERS, type Letter } from '../data/letters';
+import { OPPOSITE_LEVELS, OPPOSITES, type OppositeLevel, type OppositeWord } from '../data/opposites';
 import { COLOUR_NAMES, SHAPES, type ColourName, type ShapeName } from '../data/shapes';
 import { THINGS, nameOf, type Thing } from '../data/things';
 import { numberOptions, optionsFrom, pick, randInt, shuffle, type Rng } from './random';
@@ -91,3 +92,28 @@ export function memoryDeck(theme: MemoryTheme, pairs: number, rng: Rng = Math.ra
   ]);
   return shuffle(cards, rng);
 }
+
+/** Opposites: show one word, the child picks its opposite. */
+export type OppositeRound = { pairId: string; shown: OppositeWord; answer: OppositeWord; options: OppositeWord[] };
+export const OPPOSITE_CHOICES: Record<OppositeLevel, number> = { easy: 2, medium: 3, hard: 4 };
+
+export function oppositeRound(level: OppositeLevel, avoidPairId?: string, rng: Rng = Math.random): OppositeRound {
+  const levelPairs = OPPOSITES.filter((p) => p.level === level);
+  const fresh = levelPairs.filter((p) => p.id !== avoidPairId);
+  const pair = pick(fresh.length ? fresh : levelPairs, rng);
+  const flip = rng() < 0.5;
+  const shown = flip ? pair.b : pair.a;
+  const answer = flip ? pair.a : pair.b;
+  // Wrong choices come from other pairs at this level or easier, never a look-alike of the answer.
+  const upTo = OPPOSITE_LEVELS.slice(0, OPPOSITE_LEVELS.indexOf(level) + 1);
+  const pool = OPPOSITES.filter((p) => p.id !== pair.id && upTo.includes(p.level))
+    .flatMap((p) => [p.a, p.b])
+    .filter((w) => !(answer.group && w.group === answer.group) && !(shown.group && w.group === shown.group));
+  // Keep at most one word from each look-alike group.
+  const seen = new Set<string>();
+  const distinct = shuffle(pool, rng).filter((w) => !w.group || (!seen.has(w.group) && !!seen.add(w.group)));
+  const options = optionsFrom(answer, distinct, OPPOSITE_CHOICES[level], rng);
+  return { pairId: pair.id, shown, answer, options };
+}
+
+export const oppositePrompt = (r: OppositeRound) => `This is ${r.shown.word}. What is the opposite of ${r.shown.word}?`;

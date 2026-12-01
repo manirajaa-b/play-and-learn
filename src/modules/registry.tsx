@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { Maths } from './Maths';
 import { Memory } from './Memory';
 import { Numbers } from './Numbers';
+import { Opposites } from './Opposites';
 import { Phonics } from './Phonics';
 import { Shapes } from './Shapes';
 
@@ -22,5 +23,6 @@ export const MODULES: Module[] = [
   { id: 'numbers', title: 'Numbers', emoji: '🔢', color: '#ffd6a5', Component: Numbers },
   { id: 'maths', title: 'Maths', emoji: '➕', color: '#9bf6ff', Component: Maths },
   { id: 'shapes', title: 'Shapes & Colours', emoji: '🔺', color: '#caffbf', Component: Shapes },
+  { id: 'opposites', title: 'Opposites', emoji: '🔄', color: '#fdffb6', Component: Opposites },
   { id: 'memory', title: 'Memory', emoji: '🃏', color: '#bdb2ff', Component: Memory },
 ];

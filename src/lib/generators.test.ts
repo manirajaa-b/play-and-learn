@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  additionRound, countRound, findNumberRound, letterRound, memoryDeck, shapeMatches, shapeRound, subtractionRound,
+  additionRound, countRound, oppositeRound, OPPOSITE_CHOICES, findNumberRound, letterRound, memoryDeck, shapeMatches, shapeRound, subtractionRound,
 } from './generators';
 import { numberOptions } from './random';
+import { OPPOSITE_LEVELS, OPPOSITES } from '../data/opposites';
 
 const N = 500;
 const uniq = <T>(a: T[]) => new Set(a.map((x) => JSON.stringify(x))).size === a.length;
@@ -86,4 +87,40 @@ describe('memory deck', () => {
       expect([...counts.values()].every((v) => v === 2)).toBe(true);
     });
   }
+});
+
+describe('opposites', () => {
+  it('every word appears in only one pair', () => {
+    const words = OPPOSITES.flatMap((p) => [p.a.word, p.b.word]);
+    expect(uniq(words)).toBe(true);
+  });
+  for (const level of OPPOSITE_LEVELS) {
+    it(`${level} rounds have the right number of choices including the opposite`, () => {
+      for (let i = 0; i < N; i++) {
+        const r = oppositeRound(level);
+        const pair = OPPOSITES.find((p) => p.id === r.pairId)!;
+        expect(pair.level).toBe(level);
+        expect([pair.a, pair.b]).toContain(r.shown);
+        expect([pair.a, pair.b]).toContain(r.answer);
+        expect(r.answer).not.toBe(r.shown);
+        expect(r.options).toHaveLength(OPPOSITE_CHOICES[level]);
+        expect(r.options).toContain(r.answer);
+        expect(r.options).not.toContain(r.shown);
+        expect(uniq(r.options.map((o) => o.word))).toBe(true);
+      }
+    });
+  }
+  it('never shows a look-alike word (like small and short) as a choice', () => {
+    for (let i = 0; i < N; i++) {
+      const r = oppositeRound('hard');
+      const groups = r.options.map((o) => o.group).filter(Boolean);
+      expect(uniq(groups)).toBe(true);
+      if (r.shown.group) expect(groups).not.toContain(r.shown.group);
+    }
+  });
+  it('does not repeat the same pair twice in a row', () => {
+    for (let i = 0; i < N; i++) {
+      expect(oppositeRound('easy', 'big').pairId).not.toBe('big');
+    }
+  });
 });
