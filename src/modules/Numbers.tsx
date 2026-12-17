@@ -6,11 +6,13 @@ import { TopBar } from '../components/TopBar';
 import { nameOf, THINGS } from '../data/things';
 import { countRound, findNumberRound } from '../lib/generators';
 import { addStar } from '../lib/progress';
-import { say } from '../lib/speech';
+import { LIVELY_VOICE, say } from '../lib/speech';
 import { tileColour } from '../lib/theme';
 import { go } from '../lib/useHashRoute';
 
 const MAX = 20;
+/** Find the Number uses numbers from 1 to 100. */
+const FIND_MAX = 100;
 
 export function Numbers({ route }: { route: string[] }) {
   const [view, arg] = route;
@@ -28,7 +30,7 @@ export function Numbers({ route }: { route: string[] }) {
             const r = countRound(10);
             return {
               title: `How many ${r.thing.many}?`,
-              speak: `Count the ${r.thing.many}. How many ${r.thing.many} are there?`,
+              rightSpeech: `${r.answer} ${nameOf(r.thing, r.answer)}!`,
               visual: <Things emoji={r.thing.emoji} n={r.answer} />,
               options: r.options,
               isCorrect: (o) => o === r.answer,
@@ -46,9 +48,12 @@ export function Numbers({ route }: { route: string[] }) {
         <TopBar title="Find the Number" back="numbers" />
         <QuizRunner
           makeRound={() => {
-            const r = findNumberRound(MAX);
+            const r = findNumberRound(FIND_MAX);
             return {
-              title: `Find number ${r.answer}`,
+              // The number is only spoken, not written, so the child has to recognise it.
+              title: 'Find the number',
+              speak: `Find number ${r.answer}`,
+              rightSpeech: `${r.answer}!`,
               options: r.options,
               isCorrect: (o) => o === r.answer,
             };
@@ -59,6 +64,14 @@ export function Numbers({ route }: { route: string[] }) {
         />
       </>
     );
+  return <NumbersMenu />;
+}
+
+/** "Tap each one to count" is said only on the first counting page opened after this menu. */
+let introSaid = false;
+
+function NumbersMenu() {
+  useEffect(() => void (introSaid = false), []);
   return (
     <>
       <TopBar title="Numbers" back="" />
@@ -93,7 +106,7 @@ function NumberGrid() {
             key={n}
             className="number-tile"
             style={{ background: tileColour(n - 1) }}
-            onClick={() => (say(String(n)), go(`numbers/n/${n}`))}
+            onClick={() => go(`numbers/n/${n}`)}
           >
             {n}
           </button>
@@ -108,7 +121,16 @@ function CountIt({ n }: { n: number }) {
   const [thing] = useState(() => THINGS[n % THINGS.length]);
   const [counted, setCounted] = useState<number[]>([]);
   const [fire, setFire] = useState(0);
-  useEffect(() => void say(`${n}. Tap each ${thing.one} to count to ${n}.`), [n, thing]);
+  // Wait 1 second after the page opens, then say the number once
+  // (plus the "tap each one" instruction on the first page only).
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const first = !introSaid;
+      introSaid = true;
+      say(first ? `${n}! Let's count together! Tap each ${thing.one}, one by one!` : `${n}!`, LIVELY_VOICE);
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [n, thing]);
 
   const tap = (i: number) => {
     if (counted.includes(i)) return;
@@ -117,8 +139,8 @@ function CountIt({ n }: { n: number }) {
     if (next.length === n) {
       setFire((f) => f + 1);
       addStar();
-      say(`${n}! You counted ${n} ${nameOf(thing, n)}! Well done!`);
-    } else say(String(next.length));
+      say(`${n} ${nameOf(thing, n)}!`, LIVELY_VOICE);
+    } else say(String(next.length), LIVELY_VOICE);
   };
 
   return (

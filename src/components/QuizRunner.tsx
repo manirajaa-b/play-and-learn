@@ -31,14 +31,14 @@ type Props<T> = {
   optionClass?: string;
   /** Speaking speed and tone for this game. */
   voice?: VoiceStyle;
-  /** After a right answer, wait for the child to tap a big Next button. */
+  /** After a right answer, wait for the child to tap a big Next button (on by default in every game). */
   waitForNext?: boolean;
   /** Pause (ms) before each new question is spoken, so the child can settle. */
   promptDelay?: number;
 };
 
 /** Shared "pick the right answer" loop: speak prompt, check, reward, next. */
-export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, optionSound, rounds = 5, perStar = 1, onDone, optionClass = '', voice, waitForNext = false, promptDelay = 0 }: Props<T>) {
+export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, optionSound, rounds = 5, perStar = 1, onDone, optionClass = '', voice, waitForNext = true, promptDelay = 0 }: Props<T>) {
   const stars = Math.floor(rounds / perStar);
   const [round, setRound] = useState(makeRound);
   const [score, setScore] = useState(0);

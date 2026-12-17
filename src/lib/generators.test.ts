@@ -51,6 +51,16 @@ describe('number rounds', () => {
       expect(r.options).toContain(r.answer);
     }
   });
+  it('find-number up to 100 stays between 1 and 100', () => {
+    for (let i = 0; i < N; i++) {
+      const r = findNumberRound(100);
+      for (const o of r.options) {
+        expect(o).toBeGreaterThanOrEqual(1);
+        expect(o).toBeLessThanOrEqual(100);
+      }
+      expect(r.options).toContain(r.answer);
+    }
+  });
   it('numberOptions handles edges', () => {
     expect(numberOptions(1, 1, 2, 3)).toHaveLength(2);
     expect(numberOptions(10, 0, 10, 3)).toContain(10);

@@ -60,7 +60,6 @@ export function Phonics({ route }: { route: string[] }) {
           renderOption={(o) => <span className="letter-option">{Aa(o)}</span>}
           optionSound={playHuntSound}
           rounds={15}
-          waitForNext
           promptDelay={2000}
           perStar={3}
           voice={KID_VOICE}
