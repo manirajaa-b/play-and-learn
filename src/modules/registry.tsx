@@ -14,15 +14,14 @@ export type Module = {
   id: string;
   title: string;
   emoji: string;
-  color: string;
   Component: ComponentType<{ route: string[] }>;
 };
 
 export const MODULES: Module[] = [
-  { id: 'phonics', title: 'Phonics', emoji: '🔤', color: '#ffadad', Component: Phonics },
-  { id: 'numbers', title: 'Numbers', emoji: '🔢', color: '#ffd6a5', Component: Numbers },
-  { id: 'maths', title: 'Maths', emoji: '➕', color: '#9bf6ff', Component: Maths },
-  { id: 'shapes', title: 'Shapes & Colours', emoji: '🔺', color: '#caffbf', Component: Shapes },
-  { id: 'opposites', title: 'Opposites', emoji: '🔄', color: '#fdffb6', Component: Opposites },
-  { id: 'memory', title: 'Memory', emoji: '🃏', color: '#bdb2ff', Component: Memory },
+  { id: 'phonics', title: 'Phonics', emoji: '🔤', Component: Phonics },
+  { id: 'numbers', title: 'Numbers', emoji: '🔢', Component: Numbers },
+  { id: 'maths', title: 'Maths', emoji: '➕', Component: Maths },
+  { id: 'shapes', title: 'Shapes & Colours', emoji: '🔺', Component: Shapes },
+  { id: 'opposites', title: 'Opposites', emoji: '🔄', Component: Opposites },
+  { id: 'memory', title: 'Memory', emoji: '🃏', Component: Memory },
 ];

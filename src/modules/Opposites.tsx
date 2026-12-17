@@ -54,9 +54,9 @@ export function Opposites({ route }: { route: string[] }) {
       <TopBar title="Opposites" back="" />
       <Menu
         items={[
-          { label: 'Easy', emoji: '🐘', path: 'opposites/easy', color: '#caffbf' },
-          { label: 'Medium', emoji: '🦒', path: 'opposites/medium', color: '#fdffb6' },
-          { label: 'Hard', emoji: '🪶', path: 'opposites/hard', color: '#ffc6ff' },
+          { label: 'Easy', emoji: '🐘', path: 'opposites/easy' },
+          { label: 'Medium', emoji: '🦒', path: 'opposites/medium' },
+          { label: 'Hard', emoji: '🪶', path: 'opposites/hard' },
         ]}
       />
     </>

@@ -129,9 +129,11 @@ describe('opposites', () => {
 describe('letter sound clips', () => {
   it('every letter has a recorded sound clip', () => {
     const clips = Object.keys(import.meta.glob('/public/audio/phonics/*.mp3'));
+    const longClips = Object.keys(import.meta.glob('/public/audio/phonics/long/*.mp3'));
     for (const l of LETTERS) {
       expect(RECORDED_SOUNDS).toContain(l.letter);
       expect(clips).toContain(`/public/audio/phonics/${l.letter}.mp3`);
+      expect(longClips).toContain(`/public/audio/phonics/long/${l.letter}.mp3`);
     }
   });
 });

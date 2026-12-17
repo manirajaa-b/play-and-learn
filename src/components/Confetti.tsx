@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-const COLORS = ['#e63946', '#ffd60a', '#43aa8b', '#277da1', '#ff70a6', '#f8961e', '#7b2cbf'];
+// Soft sky colours, and fewer pieces, so the reward is gentle rather than exciting.
+const COLORS = ['#9fc2e6', '#c3b4e2', '#a9c6a2', '#f1d98e', '#ffffff'];
 
 /** Lightweight canvas confetti burst; re-fires whenever `fire` changes. */
 export function Confetti({ fire, big = false }: { fire: number; big?: boolean }) {
@@ -14,7 +15,7 @@ export function Confetti({ fire, big = false }: { fire: number; big?: boolean })
     c.width = innerWidth * dpr;
     c.height = innerHeight * dpr;
     ctx.scale(dpr, dpr);
-    const parts = Array.from({ length: big ? 180 : 70 }, () => ({
+    const parts = Array.from({ length: big ? 90 : 35 }, () => ({
       x: innerWidth / 2 + (Math.random() - 0.5) * 120,
       y: innerHeight * 0.55,
       vx: (Math.random() - 0.5) * 14,

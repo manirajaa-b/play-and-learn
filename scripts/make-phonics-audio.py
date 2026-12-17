@@ -58,10 +58,16 @@ def atempo(slow):
 def run(*a):
     return subprocess.run(a, check=True, capture_output=True, text=True)
 
-os.makedirs(OUT, exist_ok=True)
-with tempfile.TemporaryDirectory() as tmp:
+# Sound Hunt plays a second, slightly longer set from public/audio/phonics/long/.
+VARIANTS = [('', 1), ('long', 1.4)]
+
+for folder, longer in VARIANTS:
+  out_dir = os.path.join(OUT, folder)
+  os.makedirs(out_dir, exist_ok=True)
+  with tempfile.TemporaryDirectory() as tmp:
     for letter, (text, start, end, slow, *rate) in SOUNDS.items():
         if not rate: slow *= SLOWER
+        slow *= longer
         src = os.path.join(tmp, f'{letter}.aiff')
         run('say', '-v', VOICE, '-r', str(rate[0]) if rate else RATE, '-o', src, text)
         cut = [f'atrim=start={start}' + (f':end={end}' if end else ''), 'asetpts=PTS-STARTPTS']
@@ -83,5 +89,6 @@ with tempfile.TemporaryDirectory() as tmp:
         post = f'volume={-1 - peak}dB,afade=t=in:d={fade},afade=t=out:st={max(0, dur - fade)}:d={fade},' \
                'adelay=60,apad=pad_dur=0.1'  # tiny lead-in so iPad doesn't clip the start
         run('ffmpeg', '-y', '-v', 'error', '-i', mid, '-af', post, '-codec:a', 'libmp3lame', '-b:a', '96k',
-            os.path.join(OUT, f'{letter}.mp3'))
-        print(f'{letter}: "{text}" -> {dur:.2f}s')
+            os.path.join(out_dir, f'{letter}.mp3'))
+        print(f'{folder or "normal"} {letter}: {dur:.2f}s', end='  ')
+  print()

@@ -26,34 +26,39 @@ if (typeof window !== 'undefined') {
   window.addEventListener('touchend', unlock, { passive: true });
 }
 
-function load(letter: string): Promise<AudioBuffer> {
-  let p = cache.get(letter);
+/** 'long' is a slightly longer set, used in Sound Hunt. */
+export type PhonicLength = 'normal' | 'long';
+const file = (letter: string, length: PhonicLength) => (length === 'long' ? `long/${letter}` : letter);
+
+function load(letter: string, length: PhonicLength = 'normal'): Promise<AudioBuffer> {
+  const key = file(letter, length);
+  let p = cache.get(key);
   if (!p) {
     const c = audio();
     p = c
-      ? fetch(`${import.meta.env.BASE_URL}audio/phonics/${letter}.mp3`)
+      ? fetch(`${import.meta.env.BASE_URL}audio/phonics/${key}.mp3`)
           .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText))))
           .then((b) => c.decodeAudioData(b))
       : Promise.reject(new Error('no audio'));
-    p.catch(() => cache.delete(letter));
-    cache.set(letter, p);
+    p.catch(() => cache.delete(key));
+    cache.set(key, p);
   }
   return p;
 }
 
-export function preloadPhonics(letters: string[]) {
-  letters.forEach((l) => void load(l).catch(() => {}));
+export function preloadPhonics(letters: string[], length: PhonicLength = 'normal') {
+  letters.forEach((l) => void load(l, length).catch(() => {}));
 }
 
 /** Play one letter's sound. Falls back to the speech voice if the clip can't play. */
-export async function playPhonic(letter: string, fallback: string): Promise<void> {
+export async function playPhonic(letter: string, fallback: string, length: PhonicLength = 'normal'): Promise<void> {
   if (getSettings().muted) return;
   stopSpeech();
   try { current?.stop(); } catch { /* already stopped */ }
   try {
     const c = audio()!;
     if (c.state !== 'running') await c.resume();
-    const buf = await load(letter);
+    const buf = await load(letter, length);
     await new Promise<void>((resolve) => {
       const src = c.createBufferSource();
       src.buffer = buf;

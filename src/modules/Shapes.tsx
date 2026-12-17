@@ -44,10 +44,10 @@ export function Shapes({ route }: { route: string[] }) {
       <TopBar title="Shapes & Colours" back="" />
       <Menu
         items={[
-          { label: 'Learn', emoji: '🎨', path: 'shapes/learn', color: '#fdffb6' },
-          { label: 'Find the Shape', emoji: '🔺', path: 'shapes/find-shape', color: '#caffbf' },
-          { label: 'Find the Colour', emoji: '🌈', path: 'shapes/find-colour', color: '#ffadad' },
-          { label: 'Shape + Colour', emoji: '⭐', path: 'shapes/find-both', color: '#a0c4ff' },
+          { label: 'Learn', emoji: '🎨', path: 'shapes/learn' },
+          { label: 'Find the Shape', emoji: '🔺', path: 'shapes/find-shape' },
+          { label: 'Find the Colour', emoji: '🌈', path: 'shapes/find-colour' },
+          { label: 'Shape + Colour', emoji: '⭐', path: 'shapes/find-both' },
         ]}
       />
     </>

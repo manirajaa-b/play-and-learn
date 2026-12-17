@@ -7,6 +7,7 @@ import { nameOf, THINGS } from '../data/things';
 import { countRound, findNumberRound } from '../lib/generators';
 import { addStar } from '../lib/progress';
 import { say } from '../lib/speech';
+import { tileColour } from '../lib/theme';
 import { go } from '../lib/useHashRoute';
 
 const MAX = 20;
@@ -63,9 +64,9 @@ export function Numbers({ route }: { route: string[] }) {
       <TopBar title="Numbers" back="" />
       <Menu
         items={[
-          { label: 'Count 1 to 20', emoji: '🔢', path: 'numbers/learn', color: '#ffd6a5' },
-          { label: 'How Many?', emoji: '🍎', path: 'numbers/howmany', color: '#caffbf' },
-          { label: 'Find the Number', emoji: '🔍', path: 'numbers/find', color: '#bdb2ff' },
+          { label: 'Count 1 to 20', emoji: '🔢', path: 'numbers/learn' },
+          { label: 'How Many?', emoji: '🍎', path: 'numbers/howmany' },
+          { label: 'Find the Number', emoji: '🔍', path: 'numbers/find' },
         ]}
       />
     </>
@@ -91,7 +92,7 @@ function NumberGrid() {
           <button
             key={n}
             className="number-tile"
-            style={{ background: `hsl(${(n * 47) % 360} 85% 85%)` }}
+            style={{ background: tileColour(n - 1) }}
             onClick={() => (say(String(n)), go(`numbers/n/${n}`))}
           >
             {n}

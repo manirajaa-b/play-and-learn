@@ -5,15 +5,18 @@ import { TopBar } from '../components/TopBar';
 import { findLetter, LETTERS, RECORDED_SOUNDS, type Letter } from '../data/letters';
 import { letterRound } from '../lib/generators';
 import { addStar } from '../lib/progress';
-import { playPhonic, preloadPhonics } from '../lib/phonicAudio';
+import { playPhonic, preloadPhonics, type PhonicLength } from '../lib/phonicAudio';
 import { KID_VOICE, praise, say } from '../lib/speech';
+import { tileColour } from '../lib/theme';
 import { go } from '../lib/useHashRoute';
 
 const Aa = (l: Letter) => `${l.letter.toUpperCase()}${l.letter}`;
 
 /** Just the letter's sound: the recorded clip if there is one, otherwise the voice. */
-export const playPhonicOf = (l: Letter) =>
-  RECORDED_SOUNDS.includes(l.letter) ? playPhonic(l.letter, l.sound) : say(l.sound, KID_VOICE);
+export const playPhonicOf = (l: Letter, length: PhonicLength = 'normal') =>
+  RECORDED_SOUNDS.includes(l.letter) ? playPhonic(l.letter, l.sound, length) : say(l.sound, KID_VOICE);
+/** Sound Hunt uses the slightly longer clips. */
+const playHuntSound = (l: Letter) => playPhonicOf(l, 'long');
 
 /** The sound on its own, or (full) "M says <sound>. Monkey!". */
 let playing = 0; // a newer call stops an older one part-way through
@@ -29,7 +32,11 @@ export async function playSound(l: Letter, full = true) {
 
 export function Phonics({ route }: { route: string[] }) {
   const [view, arg] = route;
-  useEffect(() => preloadPhonics(LETTERS.map((l) => l.letter)), []);
+  useEffect(() => {
+    const all = LETTERS.map((l) => l.letter);
+    preloadPhonics(all);
+    preloadPhonics(all, 'long');
+  }, []);
   if (view === 'learn') return <LetterGrid />;
   if (view === 'letter' && arg && findLetter(arg)) return <LetterDetail l={findLetter(arg)!} />;
   if (view === 'play')
@@ -43,7 +50,7 @@ export function Phonics({ route }: { route: string[] }) {
               // Only the phonic sound is spoken, once. It is not written on screen.
               title: 'Which letter?',
               speak: r.answer.sound,
-              play: () => void playPhonicOf(r.answer),
+              play: () => void playHuntSound(r.answer),
               rightSpeech: `${r.answer.word}!`,
               visual: <span className="hint-emoji">{r.answer.emoji}</span>,
               options: r.options,
@@ -51,7 +58,7 @@ export function Phonics({ route }: { route: string[] }) {
             };
           }}
           renderOption={(o) => <span className="letter-option">{Aa(o)}</span>}
-          optionSound={playPhonicOf}
+          optionSound={playHuntSound}
           rounds={15}
           waitForNext
           promptDelay={2000}
@@ -66,8 +73,8 @@ export function Phonics({ route }: { route: string[] }) {
       <TopBar title="Phonics" back="" />
       <Menu
         items={[
-          { label: 'Learn letters', emoji: '🔤', path: 'phonics/learn', color: '#ffadad' },
-          { label: 'Sound Hunt', emoji: '🔍', path: 'phonics/play', color: '#a0c4ff' },
+          { label: 'Learn letters', emoji: '🔤', path: 'phonics/learn' },
+          { label: 'Sound Hunt', emoji: '🔍', path: 'phonics/play' },
         ]}
       />
     </>
@@ -83,7 +90,7 @@ function LetterGrid() {
           <button
             key={l.letter}
             className="letter-tile"
-            style={{ background: `hsl(${(i * 37) % 360} 85% 85%)` }}
+            style={{ background: tileColour(i) }}
             onClick={() => {
               playSound(l, false);
               go(`phonics/letter/${l.letter}`);
@@ -150,7 +157,7 @@ function TracePad({ letter }: { letter: string }) {
     g.lineWidth = 18;
     g.lineCap = 'round';
     g.lineJoin = 'round';
-    g.strokeStyle = '#7b2cbf';
+    g.strokeStyle = '#8a7cc0';
     ink.current = 0;
   };
   useEffect(setup, [letter]);

@@ -46,8 +46,8 @@ export function Maths({ route }: { route: string[] }) {
       <TopBar title="Maths" back="" />
       <Menu
         items={[
-          { label: 'Adding', emoji: '➕', path: 'maths/add', color: '#9bf6ff' },
-          { label: 'Taking Away', emoji: '➖', path: 'maths/subtract', color: '#ffc6ff' },
+          { label: 'Adding', emoji: '➕', path: 'maths/add' },
+          { label: 'Taking Away', emoji: '➖', path: 'maths/subtract' },
         ]}
       />
     </>
