@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { addStar } from '../lib/progress';
-import { praise, retry, say } from '../lib/speech';
+import { praise, retry, say, type VoiceStyle } from '../lib/speech';
 import { Confetti } from './Confetti';
 
 export type QuizRound<T> = {
@@ -9,6 +9,10 @@ export type QuizRound<T> = {
   /** Text spoken aloud (defaults to title). */
   speak?: string;
   visual?: ReactNode;
+  /** Said after a right answer instead of praise (e.g. the picture's name). */
+  rightSpeech?: string;
+  /** Plays the prompt instead of speaking it (e.g. a recorded sound). */
+  play?: () => void;
   options: T[];
   isCorrect: (o: T) => boolean;
 };
@@ -18,13 +22,24 @@ type Props<T> = {
   renderOption: (o: T) => ReactNode;
   /** Spoken when the option is tapped (e.g. the letter's sound). */
   optionSpeech?: (o: T) => string;
+  /** Played (instead of optionSpeech) when a wrong option is tapped, before "try again". */
+  optionSound?: (o: T) => Promise<void>;
   rounds?: number;
+  /** Right answers needed for each star (e.g. 15 rounds with 3 per star = 5 stars). */
+  perStar?: number;
   onDone?: () => void;
   optionClass?: string;
+  /** Speaking speed and tone for this game. */
+  voice?: VoiceStyle;
+  /** After a right answer, wait for the child to tap a big Next button. */
+  waitForNext?: boolean;
+  /** Pause (ms) before each new question is spoken, so the child can settle. */
+  promptDelay?: number;
 };
 
 /** Shared "pick the right answer" loop: speak prompt, check, reward, next. */
-export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, rounds = 5, onDone, optionClass = '' }: Props<T>) {
+export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, optionSound, rounds = 5, perStar = 1, onDone, optionClass = '', voice, waitForNext = false, promptDelay = 0 }: Props<T>) {
+  const stars = Math.floor(rounds / perStar);
   const [round, setRound] = useState(makeRound);
   const [score, setScore] = useState(0);
   const [wrong, setWrong] = useState<number[]>([]);
@@ -34,10 +49,12 @@ export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, rounds = 
   const [finished, setFinished] = useState(false);
   const timer = useRef<number>(0);
 
-  const speakPrompt = useCallback(() => say(round.speak ?? round.title), [round]);
+  const speakPrompt = useCallback(() => (round.play ? round.play() : void say(round.speak ?? round.title, voice)), [round, voice]);
   useEffect(() => {
-    speakPrompt();
-  }, [speakPrompt]);
+    if (!promptDelay) return void speakPrompt();
+    const t = window.setTimeout(speakPrompt, promptDelay);
+    return () => clearTimeout(t);
+  }, [speakPrompt, promptDelay]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const next = () => {
@@ -47,25 +64,28 @@ export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, rounds = 
     setRoundNo((n) => n + 1);
   };
 
+  const advance = (s: number) => {
+    if (s >= rounds) {
+      setFinished(true);
+      setFire((f) => f + 1);
+      say(`You finished! You got ${stars} stars!`, voice);
+    } else next();
+  };
+
   const choose = (o: T, i: number) => {
     if (right !== null) return;
     if (round.isCorrect(o)) {
       setRight(i);
       setFire((f) => f + 1);
-      addStar();
       const newScore = score + 1;
+      if (newScore % perStar === 0) addStar();
       setScore(newScore);
-      say(praise());
-      timer.current = window.setTimeout(() => {
-        if (newScore >= rounds) {
-          setFinished(true);
-          setFire((f) => f + 1);
-          say(`You finished! You got ${rounds} stars!`);
-        } else next();
-      }, 1700);
+      say(round.rightSpeech ?? praise(), voice);
+      if (!waitForNext) timer.current = window.setTimeout(() => advance(newScore), 1700);
     } else {
       setWrong((w) => [...w, i]);
-      say(optionSpeech ? `${optionSpeech(o)}. ${retry()}` : retry());
+      if (optionSound) void optionSound(o).then(() => say(retry(), voice));
+      else say(optionSpeech ? `${optionSpeech(o)}. ${retry()}` : retry(), voice);
     }
   };
 
@@ -73,7 +93,7 @@ export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, rounds = 
     return (
       <div className="finish">
         <Confetti fire={fire} big />
-        <div className="finish-stars">{'⭐'.repeat(rounds)}</div>
+        <div className="finish-stars">{'⭐'.repeat(stars)}</div>
         <h2>You did it!</h2>
         <div className="row">
           <button className="btn big" onClick={() => (setScore(0), setFinished(false), next())}>🔁 Play again</button>
@@ -87,7 +107,7 @@ export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, rounds = 
     <div className="quiz">
       <Confetti fire={fire} />
       <div className="progress-dots" aria-label={`${score} of ${rounds}`}>
-        {Array.from({ length: rounds }, (_, i) => <span key={i} className={i < score ? 'on' : ''}>⭐</span>)}
+        {Array.from({ length: stars }, (_, i) => <span key={i} className={i < Math.floor(score / perStar) ? 'on' : ''}>⭐</span>)}
       </div>
       <button className="prompt" onClick={speakPrompt} aria-label="Hear again">
         <span>🔈</span> {round.title}
@@ -105,6 +125,11 @@ export function QuizRunner<T>({ makeRound, renderOption, optionSpeech, rounds = 
           </button>
         ))}
       </div>
+      {waitForNext && right !== null && (
+        <button className="btn big alt next-btn" onClick={() => advance(score)} aria-label="Next">
+          Next ➡️
+        </button>
+      )}
     </div>
   );
 }

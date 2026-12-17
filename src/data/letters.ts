@@ -1,9 +1,9 @@
 export type Letter = { letter: string; sound: string; word: string; emoji: string };
 
 /**
- * `sound` is spelled so speech synthesis says the phonic sound, not the letter name.
- * To use real recordings instead, add files to public/audio/phonics/<letter>.mp3
- * and list the letter in RECORDED_SOUNDS.
+ * `sound` is a spelling of the phonic sound, used for the parent and as a fallback if
+ * the recorded clip can't play. The clips in public/audio/phonics/<letter>.mp3 are
+ * made by scripts/make-phonics-audio.py; letters listed in RECORDED_SOUNDS use them.
  */
 export const LETTERS: Letter[] = [
   { letter: 'a', sound: 'ah', word: 'apple', emoji: '🍎' },
@@ -34,6 +34,6 @@ export const LETTERS: Letter[] = [
   { letter: 'z', sound: 'zzz', word: 'zebra', emoji: '🦓' },
 ];
 
-export const RECORDED_SOUNDS: string[] = [];
+export const RECORDED_SOUNDS: string[] = LETTERS.map((l) => l.letter);
 
 export const findLetter = (l: string) => LETTERS.find((x) => x.letter === l.toLowerCase());

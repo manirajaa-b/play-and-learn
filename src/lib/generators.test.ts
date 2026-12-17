@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LETTERS, RECORDED_SOUNDS } from '../data/letters';
 import {
   additionRound, countRound, oppositeRound, OPPOSITE_CHOICES, findNumberRound, letterRound, memoryDeck, shapeMatches, shapeRound, subtractionRound,
 } from './generators';
@@ -121,6 +122,16 @@ describe('opposites', () => {
   it('does not repeat the same pair twice in a row', () => {
     for (let i = 0; i < N; i++) {
       expect(oppositeRound('easy', 'big').pairId).not.toBe('big');
+    }
+  });
+});
+
+describe('letter sound clips', () => {
+  it('every letter has a recorded sound clip', () => {
+    const clips = Object.keys(import.meta.glob('/public/audio/phonics/*.mp3'));
+    for (const l of LETTERS) {
+      expect(RECORDED_SOUNDS).toContain(l.letter);
+      expect(clips).toContain(`/public/audio/phonics/${l.letter}.mp3`);
     }
   });
 });

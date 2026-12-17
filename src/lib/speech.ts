@@ -18,7 +18,12 @@ if (synth) {
   synth.addEventListener?.('voiceschanged', chooseVoice);
 }
 
-export function say(text: string, opts: { rate?: number; pitch?: number } = {}): Promise<void> {
+export type VoiceStyle = { rate?: number; pitch?: number };
+
+/** Slower, brighter voice for phonics so young children can hear each sound clearly. */
+export const KID_VOICE: VoiceStyle = { rate: 0.35, pitch: 1.2 };
+
+export function say(text: string, opts: VoiceStyle = {}): Promise<void> {
   return new Promise((resolve) => {
     if (!synth || getSettings().muted) return resolve();
     synth.cancel();
