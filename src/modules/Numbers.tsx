@@ -4,30 +4,29 @@ import { Menu } from '../components/Menu';
 import { QuizRunner } from '../components/QuizRunner';
 import { TopBar } from '../components/TopBar';
 import { nameOf, THINGS } from '../data/things';
-import { countRound, findNumberRound } from '../lib/generators';
-import { addStar } from '../lib/progress';
+import { AGE_RAMP, countStep, findNumberStep } from '../lib/generators';
+import { getAge } from '../lib/progress';
 import { LIVELY_VOICE, say } from '../lib/speech';
 import { tileColour } from '../lib/theme';
 import { go } from '../lib/useHashRoute';
 
-const MAX = 20;
-/** Find the Number uses numbers from 1 to 100. */
-const FIND_MAX = 100;
+/** Number pages go up to 10 for age 3, and up to 20 from age 4. */
+const countTo = () => AGE_RAMP[getAge()].countTo;
 
 export function Numbers({ route }: { route: string[] }) {
   const [view, arg] = route;
   if (view === 'learn') return <NumberGrid />;
   if (view === 'n') {
     const n = Number(arg);
-    if (n >= 1 && n <= MAX) return <CountIt n={n} key={n} />;
+    if (n >= 1 && n <= countTo()) return <CountIt n={n} key={n} />;
   }
   if (view === 'howmany')
     return (
       <>
         <TopBar title="How Many?" back="numbers" />
         <QuizRunner
-          makeRound={() => {
-            const r = countRound(10);
+          makeRound={(step: number) => {
+            const r = countStep(step, getAge());
             return {
               title: `How many ${r.thing.many}?`,
               rightSpeech: `${r.answer} ${nameOf(r.thing, r.answer)}!`,
@@ -47,8 +46,8 @@ export function Numbers({ route }: { route: string[] }) {
       <>
         <TopBar title="Find the Number" back="numbers" />
         <QuizRunner
-          makeRound={() => {
-            const r = findNumberRound(FIND_MAX);
+          makeRound={(step: number) => {
+            const r = findNumberStep(step, getAge());
             return {
               // The number is only spoken, not written, so the child has to recognise it.
               title: 'Find the number',
@@ -77,7 +76,7 @@ function NumbersMenu() {
       <TopBar title="Numbers" back="" />
       <Menu
         items={[
-          { label: 'Count 1 to 20', emoji: '🔢', path: 'numbers/learn' },
+          { label: `Count 1 to ${countTo()}`, emoji: '🔢', path: 'numbers/learn' },
           { label: 'How Many?', emoji: '🍎', path: 'numbers/howmany' },
           { label: 'Find the Number', emoji: '🔍', path: 'numbers/find' },
         ]}
@@ -90,7 +89,7 @@ export function Things({ emoji, n, gone = 0 }: { emoji: string; n: number; gone?
   return (
     <div className="things">
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className={`thing ${i >= n - gone ? 'gone' : ''}`}>{emoji}</span>
+        <span key={i} className={`thing ${i >= n - gone ? 'gone' : ''}`}><span className="thing-emoji">{emoji}</span></span>
       ))}
     </div>
   );
@@ -101,7 +100,7 @@ function NumberGrid() {
     <>
       <TopBar title="Count" back="numbers" />
       <div className="number-grid">
-        {Array.from({ length: MAX }, (_, i) => i + 1).map((n) => (
+        {Array.from({ length: countTo() }, (_, i) => i + 1).map((n) => (
           <button
             key={n}
             className="number-tile"
@@ -138,7 +137,6 @@ function CountIt({ n }: { n: number }) {
     setCounted(next);
     if (next.length === n) {
       setFire((f) => f + 1);
-      addStar();
       say(`${n} ${nameOf(thing, n)}!`, LIVELY_VOICE);
     } else say(String(next.length), LIVELY_VOICE);
   };
@@ -150,7 +148,7 @@ function CountIt({ n }: { n: number }) {
       <div className="count-head">
         <button className="nav-arrow" disabled={n === 1} onClick={() => go(`numbers/n/${n - 1}`)} aria-label="Previous">◀</button>
         <button className="big-number" onClick={() => say(String(n))}>{n}</button>
-        <button className="nav-arrow" disabled={n === MAX} onClick={() => go(`numbers/n/${n + 1}`)} aria-label="Next">▶</button>
+        <button className="nav-arrow" disabled={n >= countTo()} onClick={() => go(`numbers/n/${n + 1}`)} aria-label="Next">▶</button>
       </div>
       <div className="count-tally">{counted.length} / {n}</div>
       <div className="things big">
@@ -167,7 +165,7 @@ function CountIt({ n }: { n: number }) {
       {counted.length === n && (
         <div className="row center">
           <button className="btn" onClick={() => setCounted([])}>🔁 Count again</button>
-          {n < MAX && <button className="btn alt" onClick={() => go(`numbers/n/${n + 1}`)}>Next ▶</button>}
+          {n < countTo() && <button className="btn alt" onClick={() => go(`numbers/n/${n + 1}`)}>Next ▶</button>}
         </div>
       )}
     </>

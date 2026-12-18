@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
       manifest: {
-        name: 'Play & Learn',
-        short_name: 'Play & Learn',
+        name: 'Kiddly',
+        short_name: 'Kiddly',
         description: 'Phonics, numbers, maths, shapes and memory games for little learners.',
         theme_color: '#bcd5ee',
         background_color: '#d5e4f3',

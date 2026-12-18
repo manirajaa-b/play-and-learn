@@ -29,7 +29,7 @@ export const LETTERS: Letter[] = [
   { letter: 'u', sound: 'uh', word: 'umbrella', emoji: '☂️' },
   { letter: 'v', sound: 'vvv', word: 'violin', emoji: '🎻' },
   { letter: 'w', sound: 'wuh', word: 'watermelon', emoji: '🍉' },
-  { letter: 'x', sound: 'ks', word: 'box', emoji: '📦' },
+  { letter: 'x', sound: 'ks', word: 'xylophone', emoji: '🎶' }, // shown as a drawn xylophone (see LetterPicture)
   { letter: 'y', sound: 'yuh', word: 'yo-yo', emoji: '🪀' },
   { letter: 'z', sound: 'zzz', word: 'zebra', emoji: '🦓' },
 ];

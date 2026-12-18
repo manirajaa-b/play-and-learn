@@ -4,7 +4,8 @@ import { QuizRunner } from '../components/QuizRunner';
 import { ShapeIcon } from '../components/ShapeIcon';
 import { TopBar } from '../components/TopBar';
 import { COLOUR_NAMES, COLOURS, SHAPES, type ColourName } from '../data/shapes';
-import { shapeMatches, shapePrompt, shapeRound, type ShapeMode } from '../lib/generators';
+import { shapeMatches, shapePrompt, shapeStep, type ShapeMode } from '../lib/generators';
+import { getAge } from '../lib/progress';
 import { say } from '../lib/speech';
 import { go } from '../lib/useHashRoute';
 
@@ -24,8 +25,8 @@ export function Shapes({ route }: { route: string[] }) {
         <TopBar title={game.title} back="shapes" />
         <QuizRunner
           key={view}
-          makeRound={() => {
-            const r = shapeRound(game.mode, 4);
+          makeRound={(step: number) => {
+            const r = shapeStep(game.mode, step, getAge());
             return {
               title: shapePrompt(r),
               options: r.options,

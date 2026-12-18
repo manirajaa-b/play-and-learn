@@ -2,15 +2,20 @@ import { useEffect, useRef, type PointerEvent } from 'react';
 import { Menu } from '../components/Menu';
 import { QuizRunner } from '../components/QuizRunner';
 import { TopBar } from '../components/TopBar';
+import { Xylophone } from '../components/Xylophone';
 import { findLetter, LETTERS, RECORDED_SOUNDS, type Letter } from '../data/letters';
-import { letterRound } from '../lib/generators';
-import { addStar } from '../lib/progress';
+import { AGE_RAMP, letterStep } from '../lib/generators';
+import { getAge } from '../lib/progress';
 import { playPhonic, preloadPhonics, type PhonicLength } from '../lib/phonicAudio';
 import { KID_VOICE, praise, say } from '../lib/speech';
 import { tileColour } from '../lib/theme';
 import { go } from '../lib/useHashRoute';
 
-const Aa = (l: Letter) => `${l.letter.toUpperCase()}${l.letter}`;
+/** The letter's picture: an emoji, or a drawing where no emoji exists (x = xylophone). */
+const LetterPicture = ({ l }: { l: Letter }) => (l.letter === 'x' ? <Xylophone /> : <>{l.emoji}</>);
+
+/** Big and small letter together (Aa); from age 6 just the small letter (a). */
+const Aa = (l: Letter) => (AGE_RAMP[getAge()].lowercaseOnly ? l.letter : `${l.letter.toUpperCase()}${l.letter}`);
 
 /** Just the letter's sound: the recorded clip if there is one, otherwise the voice. */
 export const playPhonicOf = (l: Letter, length: PhonicLength = 'normal') =>
@@ -18,16 +23,15 @@ export const playPhonicOf = (l: Letter, length: PhonicLength = 'normal') =>
 /** Sound Hunt uses the slightly longer clips. */
 const playHuntSound = (l: Letter) => playPhonicOf(l, 'long');
 
-/** The sound on its own, or (full) "M says <sound>. Monkey!". */
+/** Learn letters: just the letter's sound, said twice with a short pause. */
 let playing = 0; // a newer call stops an older one part-way through
-export async function playSound(l: Letter, full = true) {
+export async function playSound(l: Letter) {
   const me = ++playing;
-  if (!full) return playPhonicOf(l);
-  await say(`${l.letter.toUpperCase()} says`, KID_VOICE);
-  if (me !== playing) return;
   await playPhonicOf(l);
   if (me !== playing) return;
-  await say(`${l.word}!`, KID_VOICE);
+  await new Promise((r) => setTimeout(r, 500));
+  if (me !== playing) return;
+  await playPhonicOf(l);
 }
 
 export function Phonics({ route }: { route: string[] }) {
@@ -44,24 +48,22 @@ export function Phonics({ route }: { route: string[] }) {
       <>
         <TopBar title="Sound Hunt" back="phonics" />
         <QuizRunner
-          makeRound={() => {
-            const r = letterRound(3);
+          makeRound={(step: number) => {
+            const r = letterStep(step, getAge());
             return {
               // Only the phonic sound is spoken, once. It is not written on screen.
               title: 'Which letter?',
               speak: r.answer.sound,
               play: () => void playHuntSound(r.answer),
               rightSpeech: `${r.answer.word}!`,
-              visual: <span className="hint-emoji">{r.answer.emoji}</span>,
+              visual: <span className="hint-emoji"><LetterPicture l={r.answer} /></span>,
               options: r.options,
               isCorrect: (o) => o.letter === r.answer.letter,
             };
           }}
           renderOption={(o) => <span className="letter-option">{Aa(o)}</span>}
           optionSound={playHuntSound}
-          rounds={15}
           promptDelay={2000}
-          perStar={3}
           voice={KID_VOICE}
           onDone={() => go('phonics')}
         />
@@ -90,10 +92,7 @@ function LetterGrid() {
             key={l.letter}
             className="letter-tile"
             style={{ background: tileColour(i) }}
-            onClick={() => {
-              playSound(l, false);
-              go(`phonics/letter/${l.letter}`);
-            }}
+            onClick={() => go(`phonics/letter/${l.letter}`)}
           >
             {Aa(l)}
           </button>
@@ -120,7 +119,7 @@ function LetterDetail({ l }: { l: Letter }) {
         <div className="letter-card">
           <button className="big-letter" onClick={() => playSound(l)}>{Aa(l)}</button>
           <button className="word-card" onClick={() => say(l.word, KID_VOICE)}>
-            <span className="word-emoji">{l.emoji}</span>
+            <span className="word-emoji"><LetterPicture l={l} /></span>
             <span className="word-text"><b>{l.word[0]}</b>{l.word.slice(1)}</span>
           </button>
         </div>
@@ -195,7 +194,6 @@ function TracePad({ letter }: { letter: string }) {
           className="btn alt"
           onClick={() => {
             if (ink.current < 15) return void say(`Trace the letter ${letter.toUpperCase()} with your finger`, KID_VOICE);
-            addStar();
             say(praise(), KID_VOICE);
             setup();
           }}

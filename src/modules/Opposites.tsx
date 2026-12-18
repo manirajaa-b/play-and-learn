@@ -3,19 +3,20 @@ import { Menu } from '../components/Menu';
 import { QuizRunner } from '../components/QuizRunner';
 import { TopBar } from '../components/TopBar';
 import type { OppositeLevel, OppositeWord } from '../data/opposites';
-import { oppositePrompt, oppositeRound } from '../lib/generators';
+import { AGE_RAMP, oppositePrompt, oppositeRound } from '../lib/generators';
+import { getAge } from '../lib/progress';
 import { go } from '../lib/useHashRoute';
 
-const LEVELS: Record<string, { level: OppositeLevel; title: string }> = {
-  easy: { level: 'easy', title: 'Easy Opposites' },
-  medium: { level: 'medium', title: 'Medium Opposites' },
-  hard: { level: 'hard', title: 'Hard Opposites' },
+const LEVELS: Record<string, { level: OppositeLevel; title: string; label: string; emoji: string }> = {
+  easy: { level: 'easy', title: 'Easy Opposites', label: 'Easy', emoji: '🐘' },
+  medium: { level: 'medium', title: 'Medium Opposites', label: 'Medium', emoji: '🦒' },
+  hard: { level: 'hard', title: 'Hard Opposites', label: 'Hard', emoji: '🪶' },
 };
 
-function Word({ w, size }: { w: OppositeWord; size: number }) {
+function Word({ w, big = false }: { w: OppositeWord; big?: boolean }) {
   return (
     <span className="opp-word">
-      <span className="opp-emoji" style={{ fontSize: size }}>{w.emoji}</span>
+      <span className={`opp-emoji ${big ? 'big' : ''}`}>{w.emoji}</span>
       <span className="opp-label">{w.word}</span>
     </span>
   );
@@ -31,19 +32,21 @@ export function Opposites({ route }: { route: string[] }) {
         <TopBar title={game.title} back="opposites" />
         <QuizRunner
           key={view}
-          makeRound={() => {
-            const r = oppositeRound(game.level, last.current);
+          makeRound={(step: number) => {
+            const r = oppositeRound(game.level, last.current, Math.random, step, getAge());
             last.current = r.pairId;
             return {
               title: `Opposite of ${r.shown.word}?`,
               speak: oppositePrompt(r),
-              visual: <Word w={r.shown} size={120} />,
+              visual: <Word w={r.shown} big />,
+              rightSpeech: `${r.answer.word}!`,
               options: r.options,
               isCorrect: (o) => o.word === r.answer.word,
             };
           }}
-          renderOption={(o) => <Word w={o} size={80} />}
-          optionSpeech={(o) => `That is ${o.word}`}
+          renderOption={(o) => <Word w={o} />}
+          optionSpeech={(o) => o.word}
+          sayRetry={false}
           onDone={() => go('opposites')}
         />
       </>
@@ -54,9 +57,13 @@ export function Opposites({ route }: { route: string[] }) {
       <TopBar title="Opposites" back="" />
       <Menu
         items={[
-          { label: 'Easy', emoji: '🐘', path: 'opposites/easy' },
-          { label: 'Medium', emoji: '🦒', path: 'opposites/medium' },
-          { label: 'Hard', emoji: '🪶', path: 'opposites/hard' },
+          // The level that suits the chosen age gets a little star.
+          ...(['easy', 'medium', 'hard'] as const).map((level) => ({
+            label: `${LEVELS[level].label}${AGE_RAMP[getAge()].oppositeLevel === level ? ' ⭐' : ''}`,
+            speak: LEVELS[level].label,
+            emoji: LEVELS[level].emoji,
+            path: `opposites/${level}`,
+          })),
         ]}
       />
     </>

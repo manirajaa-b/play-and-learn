@@ -1,7 +1,8 @@
 import { Menu } from '../components/Menu';
 import { QuizRunner } from '../components/QuizRunner';
 import { TopBar } from '../components/TopBar';
-import { additionRound, subtractionRound, sumPrompt } from '../lib/generators';
+import { additionStep, subtractionStep, sumPrompt } from '../lib/generators';
+import { getAge } from '../lib/progress';
 import { go } from '../lib/useHashRoute';
 import { Things } from './Numbers';
 
@@ -11,11 +12,11 @@ export function Maths({ route }: { route: string[] }) {
     const add = view === 'add';
     return (
       <>
-        <TopBar title={add ? 'Adding' : 'Taking Away'} back="maths" />
+        <TopBar title={add ? 'Adding' : 'Subtracting'} back="maths" />
         <QuizRunner
           key={view}
-          makeRound={() => {
-            const r = add ? additionRound(10) : subtractionRound(10);
+          makeRound={(step: number) => {
+            const r = add ? additionStep(step, getAge()) : subtractionStep(step, getAge());
             return {
               title: `${r.a} ${r.op} ${r.b} = ?`,
               speak: sumPrompt(r),
@@ -47,7 +48,7 @@ export function Maths({ route }: { route: string[] }) {
       <Menu
         items={[
           { label: 'Adding', emoji: '➕', path: 'maths/add' },
-          { label: 'Taking Away', emoji: '➖', path: 'maths/subtract' },
+          { label: 'Subtracting', emoji: '➖', path: 'maths/subtract' },
         ]}
       />
     </>

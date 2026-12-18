@@ -16,7 +16,7 @@ function Cloud({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
 }
 
 /** A little round bird flying, wing up. `flip` makes it face left. */
-function FlyingBird({ x, y, s = 1, flip = false, body = '#a9bdd8' }: { x: number; y: number; s?: number; flip?: boolean; body?: string }) {
+export function FlyingBird({ x, y, s = 1, flip = false, body = '#a9bdd8' }: { x: number; y: number; s?: number; flip?: boolean; body?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s * 1.3 : s * 1.3} ${s * 1.3})`}>
       {/* far wing, round body, tiny tail, big raised near wing, eye, beak */}

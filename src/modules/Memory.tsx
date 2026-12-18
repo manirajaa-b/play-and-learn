@@ -1,24 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { Confetti } from '../components/Confetti';
 import { TopBar } from '../components/TopBar';
-import { memoryDeck, type MemoryCard, type MemoryTheme } from '../lib/generators';
-import { addStar } from '../lib/progress';
+import { MEMORY_THEMES, THEME_ORDER, type MemoryTheme } from '../data/memorySets';
+import { AGE_RAMP, memoryDeck, memoryLayout, type MemoryCard } from '../lib/generators';
+import { getAge, getSettings } from '../lib/progress';
 import { praise, say } from '../lib/speech';
 
-const THEMES: { id: MemoryTheme; label: string; emoji: string; tip: string }[] = [
-  { id: 'animals', label: 'Animals', emoji: '🐶', tip: 'Find the matching animals!' },
-  { id: 'letters', label: 'Big & small', emoji: '🔤', tip: 'Match the big letter with the small letter!' },
-  { id: 'numbers', label: 'Numbers & dots', emoji: '🔢', tip: 'Match the number with the dots!' },
-];
+/** All 7 card sets, in the order that suits the child (boy / girl / not chosen). */
+const themesInOrder = () => THEME_ORDER[getSettings().kid ?? 'none'].map((id) => MEMORY_THEMES.find((t) => t.id === id)!);
 const LEVELS = [
   { pairs: 3, label: 'Easy' },
   { pairs: 6, label: 'Medium' },
   { pairs: 8, label: 'Hard' },
 ];
 
+function useScreenSize() {
+  const read = () => ({ w: window.innerWidth, h: window.innerHeight });
+  const [size, setSize] = useState(read);
+  useEffect(() => {
+    const on = () => setSize(read());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return size;
+}
+
 export function Memory() {
-  const [theme, setTheme] = useState<MemoryTheme>('animals');
-  const [pairs, setPairs] = useState(3);
+  const themes = themesInOrder();
+  const [theme, setTheme] = useState<MemoryTheme>(themes[0].id);
+  // Card counts suit the chosen age (fewer cards for little ones).
+  const sizes = AGE_RAMP[getAge()].memoryPairs;
+  const levels = LEVELS.map((l, i) => ({ ...l, pairs: sizes[i] }));
+  const [pairs, setPairs] = useState<number>(sizes[0]);
   const [game, setGame] = useState(0); // 0 = setup screen
 
   if (!game)
@@ -28,7 +41,7 @@ export function Memory() {
         <div className="setup">
           <h2>Pick cards</h2>
           <div className="row center wrap">
-            {THEMES.map((t) => (
+            {themes.map((t) => (
               <button key={t.id} className={`chip ${theme === t.id ? 'on' : ''}`} onClick={() => (setTheme(t.id), say(t.label))}>
                 {t.emoji} {t.label}
               </button>
@@ -36,7 +49,7 @@ export function Memory() {
           </div>
           <h2>How many?</h2>
           <div className="row center wrap">
-            {LEVELS.map((l) => (
+            {levels.map((l) => (
               <button key={l.pairs} className={`chip ${pairs === l.pairs ? 'on' : ''}`} onClick={() => (setPairs(l.pairs), say(l.label))}>
                 {l.label} ({l.pairs * 2})
               </button>
@@ -57,7 +70,7 @@ function Board({ theme, pairs, onAgain, onMenu }: { theme: MemoryTheme; pairs: n
   const busy = useRef(false);
   const won = matched.length === pairs;
 
-  useEffect(() => void say(THEMES.find((t) => t.id === theme)!.tip), [theme]);
+  useEffect(() => void say(MEMORY_THEMES.find((t) => t.id === theme)!.tip), [theme]);
 
   const flip = (c: MemoryCard) => {
     if (busy.current || open.some((o) => o.id === c.id) || matched.includes(c.key)) return;
@@ -74,7 +87,6 @@ function Board({ theme, pairs, onAgain, onMenu }: { theme: MemoryTheme; pairs: n
         setOpen([]);
         busy.current = false;
         setFire((f) => f + 1);
-        addStar();
         if (m.length === pairs) say(`You found them all! ${praise()}`);
         else say(praise());
       }, 600);
@@ -86,10 +98,15 @@ function Board({ theme, pairs, onAgain, onMenu }: { theme: MemoryTheme; pairs: n
     }
   };
 
-  const cols = pairs <= 3 ? 3 : 4;
-  const rows = Math.ceil((pairs * 2) / cols);
-  // Fit the whole board on screen (no scrolling) in landscape and portrait.
-  const maxWidth = `min(760px, calc((100dvh - 200px) / ${rows} * 0.75 * ${cols}))`;
+  // Fit the whole board on screen (no scrolling) on phones, iPads and computers,
+  // upright or sideways: pick the column count that gives the biggest cards.
+  const screen = useScreenSize();
+  const { cols, card } = memoryLayout(
+    pairs * 2,
+    Math.min(screen.w - 32, 1000),
+    screen.h - (screen.h < 500 ? 96 : 140),
+  );
+  const maxWidth = card * cols + 12 * (cols - 1);
   return (
     <>
       <TopBar title="Memory" back="" />

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the letter-sound clips in public/audio/phonics/ (Mac only: uses `say` and `ffmpeg`).
+"""Make the letter-sound clips (Orton-Gillingham style: short, clean sounds, no extra "uh") in public/audio/phonics/ (Mac only: uses `say` and `ffmpeg`).
 
 Typed text can't make the speech voice say some sounds on their own ("sss" comes out
 as "ess ess ess"). So each clip is spoken by the Samantha voice and, where needed,
@@ -19,28 +19,28 @@ SOUNDS = {
     'a': ('at', 0.01, 0.22, 1.3),     # short "a" as in apple
     'b': ('but', 0.0, 0.08, 1),       # the "b" at the start of "but"
     'c': ('cut', 0.01, 0.13, 1),      # the "c" at the start of "cut"
-    'd': ('duh', 0, None, 1),
+    'd': ('dog', 0.0, 0.07, 1),       # short, clean "d" (no "uh"), from the start of "dog"
     'e': ('eh', 0, None, 1),
     'f': ('fah', 0.02, 0.32, 1, 80),  # a husky "faah", spoken slowly (not stretched: stretching hiss sounds like whirring)
     'g': ('gut', 0.0, 0.08, 1),       # the "g" at the start of "gut"
-    'h': ('huh', 0, None, 1),
+    'h': ('hat', 0.0, 0.08, 1),       # a breathy "h", from the start of "hat"
     'i': ('if', 0.02, 0.18, 1.3),     # short "i" as in insect
-    'j': ('juh', 0, None, 1),
+    'j': ('jam', 0.0, 0.09, 1),       # short "j", from the start of "jam"
     'k': ('cut', 0.01, 0.13, 1),      # same sound as c
     'l': ('lip', 0.0, 0.08, 2.5),     # the "lll" at the start of "lip"
     'm': ('Mmmm', 0, None, 3),      # a pure hum
     'n': ('Unnn', 0.08, 0.29, 1.8),   # the "nnn" in "unn"
     'o': ('ah', 0, None, 1),          # short "o" as in octopus
-    'p': ('puh', 0, None, 1),
+    'p': ('pig', 0.0, 0.09, 1),       # a quiet puff "p", from the start of "pig"
     'q': ('quack', 0.02, 0.18, 1, 80),  # "kw" from the start of "quack", spoken slowly
     'r': ('Errr', 0, None, 1),
     's': ('hiss', 0.24, 0.40, 2.5),   # the "sss" at the end of "hiss"
     't': ('tub', 0.0, 0.11, 1),       # the "t" at the start of "tub"
     'u': ('uh', 0, None, 1),
     'v': ('van', 0.0, 0.07, 3),       # the "vvv" at the start of "van"
-    'w': ('wuh', 0, None, 1),
+    'w': ('wet', 0.0, 0.08, 1),       # clipped "w", from the start of "wet"
     'x': ('box', 0.35, 0.55, 1),      # the "ks" at the end of "box"
-    'y': ('yuh', 0, None, 1),
+    'y': ('yes', 0.0, 0.10, 1),       # clipped "y", from the start of "yes"
     'z': ('buzz', 0.37, 0.55, 1.4, 40),  # "zz" from the end of "buzz", spoken very slowly
 }
 
